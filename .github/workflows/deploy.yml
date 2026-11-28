@@ -15,11 +15,11 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
+# Deux jobs, comme dans le modèle de GitHub : deploy-pages lancé dans le même job
+# juste après le téléversement ne trouve parfois aucun artefact « github-pages »
+# (actions/deploy-pages#451 ; vu sur sg-reits les 23 et 27 novembre 2026).
 jobs:
-  build-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Récupération du code source
@@ -48,10 +48,6 @@ jobs:
         with:
           path: "app/"
 
-      - name: Déploiement sur GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-
       - name: Synchronisation de la branche gh-pages (Fallback)
         uses: peaceiris/actions-gh-pages@v4
         with:
@@ -59,3 +55,14 @@ jobs:
           publish_dir: ./app
           publish_branch: gh-pages
           force_orphan: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Déploiement sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

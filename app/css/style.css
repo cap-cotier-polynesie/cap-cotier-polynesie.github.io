@@ -499,7 +499,11 @@ figure.photo figcaption { font-size: .84rem; color: var(--muted); text-align: ce
   padding: 12px 16px 12px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card-2);
   transition: border-color .15s, background .15s, transform .12s; font-size: 1.02rem; line-height: 1.4;
 }
-.opt:hover:not([disabled]) { border-color: var(--lagoon); background: var(--card); }
+/* Survol réservé aux vrais pointeurs : sur iPad/iPhone, :hover reste « collé » après un tap
+   et une option paraissait présélectionnée en arrivant sur une question. */
+@media (hover: hover) and (pointer: fine) {
+  .opt:hover:not([disabled]) { border-color: var(--lagoon); background: var(--card); }
+}
 .opt:active:not([disabled]) { transform: scale(.995); }
 .opt .key { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; font-family: var(--f-mono); font-weight: 500; border: 1.5px solid var(--line-strong); background: var(--card); color: var(--ink-2); }
 .opt .mark { width: 22px; height: 22px; }

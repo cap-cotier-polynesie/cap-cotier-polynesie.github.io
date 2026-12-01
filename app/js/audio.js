@@ -114,8 +114,8 @@ class SoundEngine {
     if (this.volume <= 0 || !this.context()) return;
     let t = this.ctx.currentTime + 0.05;
     for (const ch of String(pattern || "")) {
-      if (ch !== "." && ch !== "-") continue;
-      const d = ch === "-" ? 2.2 : 0.6;
+      if (ch !== "." && ch !== "-" && ch !== "=") continue;
+      const d = ch === "=" ? 6 : ch === "-" ? 2.2 : 0.6;
       this.horn(t, d);
       t += d + 0.45;
     }

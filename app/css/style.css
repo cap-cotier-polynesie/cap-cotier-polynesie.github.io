@@ -404,9 +404,14 @@ figure.fig figcaption { font-size: .84rem; color: var(--muted); text-align: cent
 .fig-encounter svg { width: 100%; max-width: 380px; }
 .fig-sectors svg { width: 100%; max-width: 320px; }
 .fig-cardinal-rose svg { width: 100%; max-width: 360px; }
+.fig-shapes svg.is-wide { width: 140px; }
+.fig-distress svg { width: 100%; max-width: 220px; }
+.fig-buoy svg { width: 100%; max-width: 230px; }
+.fig-beach svg, .fig-manoeuvre svg, .fig-knot svg { width: 100%; max-width: 380px; }
 .lesson .card-grid figure.fig, .lesson .data-table figure.fig { margin: 0; }
 .photo-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 1.2em 0; }
 figure.photo { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.photo-pair.picto-pair { grid-template-columns: repeat(auto-fit, 150px); justify-content: center; gap: 20px; }
 figure.photo img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
 figure.photo figcaption { font-size: .84rem; color: var(--muted); text-align: center; line-height: 1.4; }
 .fig-water-shadow { fill: var(--ink); opacity: .08; }

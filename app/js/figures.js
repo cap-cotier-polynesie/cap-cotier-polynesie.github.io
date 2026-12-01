@@ -146,7 +146,8 @@
     "Q(6)+LFl":  { name: "6 scintillements + 1 éclat long toutes les 15 s", seq: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 2, 7] },
     "VQ(6)+LFl": { name: "6 scintillements rapides + 1 éclat long toutes les 10 s", seq: [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 2, 5] },
     "Q(9)":      { name: "9 scintillements toutes les 15 s", seq: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 6.5] },
-    "VQ(9)":     { name: "9 scintillements rapides toutes les 10 s", seq: [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 5.75] }
+    "VQ(9)":     { name: "9 scintillements rapides toutes les 10 s", seq: [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 5.75] },
+    "SOS":       { name: "Trois éclats courts, trois longs, trois courts", seq: [0.4, 0.4, 0.4, 0.4, 0.4, 1.2, 1.2, 0.4, 1.2, 0.4, 1.2, 1.2, 0.4, 0.4, 0.4, 0.4, 0.4, 3.6] }
   };
   const LIGHT_COLORS = { W: C.lightW, R: C.lightR, G: C.lightG, Y: C.lightY, B: C.lightB };
   const LIGHT_NAMES = { W: "blanc", R: "rouge", G: "vert", Y: "jaune", B: "bleu" };
@@ -228,8 +229,19 @@
   // ------------------------------------------------------------------
   // MARQUES DE JOUR
   // ------------------------------------------------------------------
-  function shapesSVG(spec = "ball") {
+  function shapesSVG(spec = "ball", layout) {
     const list = String(spec).split(",").map((s) => s.trim()).filter(Boolean);
+    if (layout === "triangle") {
+      // Une marque en tête de mât, une à chaque extrémité de la vergue (déminage)
+      const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="14" class="fig-shape"/>`;
+      return `<svg viewBox="0 0 170 150" class="svg-shapes is-wide" role="img" aria-label="Marques de jour : trois boules en triangle, une en tête de mât et une à chaque bout de vergue">
+        <line x1="85" y1="10" x2="85" y2="144" class="fig-yard"/>
+        <path d="M22 62 L148 62" class="fig-yard"/>
+        <line x1="85" y1="10" x2="85" y2="24" class="fig-halyard"/>
+        <line x1="28" y1="62" x2="28" y2="84" class="fig-halyard"/><line x1="142" y1="62" x2="142" y2="84" class="fig-halyard"/>
+        ${ball(85, 36)}${ball(28, 98)}${ball(142, 98)}
+      </svg>`;
+    }
     const step = 40, W = 120;
     const H = 40 + list.length * step + 24;
     let g = "";
@@ -273,6 +285,12 @@
         return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.red}"/><path d="M${x} ${y} L${x + w * 0.16} ${y} L${x + w} ${y + h * 0.82} L${x + w} ${y + h} L${x + w * 0.84} ${y + h} L${x} ${y + h * 0.18} Z" fill="${C.white}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" class="fig-flag-edge"/>`;
       case "ski":
         return `<path d="M${x} ${y} L${x + w * 1.25} ${y + h * 0.32} L${x} ${y + h * 0.64} Z" fill="${C.orange}" class="fig-flag-edge"/>`;
+      case "H": // blanc au guindant, rouge au battant
+        return `<rect x="${x}" y="${y}" width="${w / 2 + 0.3}" height="${h}" fill="${C.white}"/><rect x="${x + w / 2}" y="${y}" width="${w / 2}" height="${h}" fill="${C.red}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" class="fig-flag-edge"/>`;
+      case "B": // rouge, en forme de guidon (battant échancré)
+        return `<path d="M${x} ${y} H${x + w} L${x + w * 0.72} ${y + h / 2} L${x + w} ${y + h} H${x} Z" fill="${C.red}" class="fig-flag-edge"/>`;
+      case "square":
+        return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1d4fa8"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" class="fig-flag-edge"/>`;
       case "national":
         return `<rect x="${x}" y="${y}" width="${w / 3 + 0.3}" height="${h}" fill="#1d3fa8"/><rect x="${x + w / 3}" y="${y}" width="${w / 3 + 0.3}" height="${h}" fill="${C.white}"/><rect x="${x + (2 * w) / 3}" y="${y}" width="${w / 3}" height="${h}" fill="${C.red}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" class="fig-flag-edge"/>`;
       case "T": // rouge au guindant : l’inverse du pavillon national
@@ -293,8 +311,16 @@
 
   function flagSVG(f) {
     const id = nextId("fl");
-    const names = { A: "Pavillon A (plongeurs)", N: "Pavillon N", C: "Pavillon C", NC: "Pavillons N au-dessus de C (détresse)", "diver-red": "Pavillon plongée rouge à diagonale blanche", ski: "Flamme orange (ski nautique)", national: "Pavillon national", T: "Pavillon T", pf: "Pavillon de la Polynésie française" };
+    const names = { H: "Pavillon H (pilote à bord)", B: "Pavillon B, rouge (matières dangereuses)", "ball-flag": "Boule noire au-dessus d’un pavillon carré (détresse)", A: "Pavillon A (plongeurs)", N: "Pavillon N", C: "Pavillon C", NC: "Pavillons N au-dessus de C (détresse)", "diver-red": "Pavillon plongée rouge à diagonale blanche", ski: "Flamme orange (ski nautique)", national: "Pavillon national", T: "Pavillon T", pf: "Pavillon de la Polynésie française" };
     const W = 150;
+    if (f === "ball-flag") {
+      return `<svg viewBox="0 0 ${W} 150" class="svg-flag" role="img" aria-label="${names[f]}">
+        <line x1="18" y1="6" x2="18" y2="146" class="fig-pole"/>
+        <line x1="18" y1="10" x2="62" y2="10" class="fig-halyard"/><line x1="62" y1="10" x2="62" y2="22" class="fig-halyard"/>
+        <circle cx="62" cy="38" r="16" class="fig-shape"/>
+        <g class="fig-flutter">${flagBody("square", 20, 64, 84, 76, id)}</g>
+      </svg>`;
+    }
     if (f === "NC") {
       return `<svg viewBox="0 0 ${W} 170" class="svg-flag" role="img" aria-label="${names.NC}">
         <line x1="18" y1="6" x2="18" y2="166" class="fig-pole"/>
@@ -312,16 +338,16 @@
   // SIGNAUX SONORES
   // ------------------------------------------------------------------
   function soundSVG(pattern = ".") {
-    const p = String(pattern).replace(/[^.\-]/g, "");
+    const p = String(pattern).replace(/[^.\-=]/g, "");
     const unit = 14, gap = 9;
     let x = 12, bars = "";
     for (const ch of p) {
-      const w = ch === "-" ? unit * 4 : unit;
-      bars += `<rect x="${x}" y="22" width="${w}" height="16" rx="8" class="fig-sound-bar ${ch === "-" ? "is-long" : "is-short"}"/>`;
+      const w = ch === "=" ? unit * 14 : ch === "-" ? unit * 4 : unit;
+      bars += `<rect x="${x}" y="22" width="${w}" height="16" rx="8" class="fig-sound-bar ${ch === "." ? "is-short" : "is-long"}"/>`;
       x += w + gap;
     }
     const W = Math.max(x + 4, 80);
-    const label = [...p].map((c) => (c === "-" ? "son prolongé" : "son bref")).join(", ");
+    const label = [...p].map((c) => (c === "=" ? "son continu" : c === "-" ? "son prolongé" : "son bref")).join(", ");
     return `<svg viewBox="0 0 ${W} 60" class="svg-sound" role="img" aria-label="${label}">${bars}</svg>`;
   }
 
@@ -451,21 +477,247 @@
   }
 
   // ------------------------------------------------------------------
+  // SIGNAUX DE DÉTRESSE (pyrotechnie, gestes, radio)
+  // ------------------------------------------------------------------
+  function distressSVG(kind = "hand-flare") {
+    const id = nextId("ds");
+    const glow = `<radialGradient id="${id}g"><stop offset="0" stop-color="#ff5a4a" stop-opacity=".95"/><stop offset=".35" stop-color="#ff3b30" stop-opacity=".45"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0"/></radialGradient>`;
+    const sea = (y) => `<path d="M0 ${y} q15 -4 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#2a4a7a" stroke-width="1.4" fill="none" opacity=".8"/>`;
+    const night = (W, H) => `<rect width="${W}" height="${H}" rx="12" fill="#081325"/><g fill="#fff" opacity=".35"><circle cx="20" cy="16" r=".9"/><circle cx="150" cy="24" r="1"/><circle cx="182" cy="70" r=".7"/><circle cx="34" cy="70" r=".6"/></g>`;
+    const hull = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 0 L34 0 L26 14 L-28 14 Z" fill="#e9eef7" stroke="#0d1420" stroke-width="1.5" stroke-linejoin="round"/><rect x="-12" y="-12" width="22" height="12" rx="2" fill="#c9d6e6" stroke="#0d1420" stroke-width="1.3"/></g>`;
+    let body = "", label = "", W = 200, H = 160;
+    if (kind === "hand-flare") {
+      label = "Feu à main : un bâton tenu à bout de bras qui brûle d’une lueur rouge vive";
+      body = `${night(W, H)}<defs>${glow}</defs>
+        <circle cx="96" cy="46" r="46" fill="url(#${id}g)"/>
+        <path d="M86 52 C88 40 92 36 96 26 C100 36 106 40 106 52 Z" fill="#ffd7c2"/><path d="M90 52 C92 44 95 40 96 34 C98 40 102 44 102 52 Z" fill="#fff4ec"/>
+        <rect x="90" y="52" width="12" height="44" rx="2" fill="#d8343a" stroke="#0d1420" stroke-width="1.3"/>
+        <path d="M84 96 h24 v10 a6 6 0 0 1 -6 6 h-12 a6 6 0 0 1 -6 -6 Z" fill="#c98a5a" stroke="#0d1420" stroke-width="1.3"/>
+        <path d="M108 104 C130 112 150 124 176 150 L150 160 C132 140 116 128 98 118 Z" fill="#c98a5a" stroke="#0d1420" stroke-width="1.3" stroke-linejoin="round"/>
+        ${sea(150)}`;
+    } else if (kind === "smoke") {
+      label = "Fumigène : une épaisse fumée orange qui s’élève de la surface, près d’un bateau";
+      body = `<rect width="${W}" height="${H}" rx="12" class="fig-sea"/>
+        <path d="M120 122 C108 110 120 98 112 86 C100 74 116 60 106 48 C96 36 112 22 104 10" fill="none" stroke="#ff8a2a" stroke-width="26" stroke-linecap="round" opacity=".55"/>
+        <path d="M120 122 C110 110 122 98 114 86 C104 74 118 60 110 48 C102 36 114 22 108 12" fill="none" stroke="#ff7a1a" stroke-width="13" stroke-linecap="round" opacity=".9"/>
+        <ellipse cx="121" cy="126" rx="9" ry="4" fill="#ff7a1a"/>
+        ${hull(62, 120, 0.9)}
+        <path d="M0 138 q15 -4 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" class="fig-wave" stroke-width="2" fill="none"/>`;
+    } else if (kind === "parachute") {
+      label = "Fusée à parachute : une lueur rouge qui descend lentement sous son parachute, haut dans le ciel";
+      body = `${night(W, H)}<defs>${glow}</defs>
+        <path d="M50 150 C56 100 70 60 92 30" fill="none" stroke="#ffb3a8" stroke-width="1.4" stroke-dasharray="3 5" opacity=".6"/>
+        <path d="M84 40 a26 18 0 0 1 52 0 Z" fill="#f2f5fa" opacity=".9"/>
+        <path d="M84 40 L110 72 M97 40 L110 72 M110 40 L110 72 M123 40 L110 72 M136 40 L110 72" stroke="#f2f5fa" stroke-width=".9" opacity=".8"/>
+        <circle cx="110" cy="78" r="30" fill="url(#${id}g)"/><circle cx="110" cy="76" r="6" fill="#fff1ec"/>
+        <path d="M150 72 L150 112" stroke="#9fb3cc" stroke-width="1.6"/><path d="M144 104 L150 114 L156 104" fill="none" stroke="#9fb3cc" stroke-width="1.6"/>
+        <text x="160" y="96" class="fig-sector-label">lent</text>
+        ${hull(46, 136, 0.7)}${sea(152)}`;
+    } else if (kind === "arms") {
+      label = "Bras tendus de chaque côté du corps, levés puis abaissés lentement et de façon répétée";
+      body = `<rect width="${W}" height="${H}" rx="12" class="fig-sea"/>
+        <g stroke="var(--ink)" stroke-width="5" stroke-linecap="round" fill="none">
+          <circle cx="100" cy="36" r="11" fill="var(--ink)" stroke="none"/>
+          <path d="M100 48 L100 96"/><path d="M100 96 L90 124 M100 96 L110 124"/>
+          <path d="M100 58 L60 36 M100 58 L140 36"/>
+        </g>
+        <path d="M100 58 L60 82 M100 58 L140 82" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" opacity=".28"/>
+        <path d="M50 40 Q40 60 50 80" fill="none" stroke="var(--coral)" stroke-width="2.4" marker-end="url(#${id}a)" marker-start="url(#${id}a)"/>
+        <path d="M150 40 Q160 60 150 80" fill="none" stroke="var(--coral)" stroke-width="2.4" marker-end="url(#${id}a)" marker-start="url(#${id}a)"/>
+        <defs><marker id="${id}a" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fig-arrowhead-accent"/></marker></defs>
+        ${hull(100, 132, 1.1)}
+        <path d="M0 148 q15 -4 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" class="fig-wave" stroke-width="2" fill="none"/>`;
+    } else if (kind === "vhf") {
+      label = "VHF réglée sur le canal 16 : « MAYDAY, MAYDAY, MAYDAY »";
+      body = `<rect width="${W}" height="${H}" rx="12" class="fig-sea"/>
+        <rect x="40" y="34" width="120" height="84" rx="10" fill="#1b2230" stroke="#0d1420" stroke-width="1.5"/>
+        <rect x="52" y="46" width="62" height="34" rx="4" fill="#bfe8c8"/>
+        <text x="83" y="73" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="26" font-weight="700" fill="#0d3b1c">16</text>
+        <circle cx="136" cy="62" r="11" fill="#3a4558" stroke="#0d1420"/>
+        <rect x="52" y="90" width="20" height="14" rx="3" fill="#3a4558"/><rect x="78" y="90" width="20" height="14" rx="3" fill="#3a4558"/>
+        <rect x="112" y="88" width="38" height="18" rx="4" fill="${C.red}"/>
+        <rect x="60" y="118" width="16" height="22" rx="3" fill="#1b2230"/>
+        <path d="M166 54 q10 22 0 44 M176 46 q16 30 0 60" fill="none" stroke="var(--coral)" stroke-width="2.4" stroke-linecap="round"/>
+        <text x="100" y="24" text-anchor="middle" class="fig-label">MAYDAY ×3</text>`;
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" class="svg-distress" role="img" aria-label="${esc(label)}">${body}</svg>`;
+  }
+
+  // ------------------------------------------------------------------
+  // BOUÉES JAUNES (marques spéciales occasionnelles, plages)
+  // ------------------------------------------------------------------
+  function buoyShape(kind, cx, base, s = 1) {
+    const st = 'stroke="#0d1420" stroke-width="1.6" stroke-linejoin="round"';
+    const g = (inner) => `<g transform="translate(${cx} ${base}) scale(${s})">${inner}</g>`;
+    if (kind === "can") return g(`<rect x="-15" y="-38" width="30" height="40" rx="2" fill="${C.yellow}" ${st}/><ellipse cx="0" cy="-38" rx="15" ry="4" fill="#ffe066" ${st}/>`);
+    if (kind === "cone") return g(`<path d="M0 -44 L18 2 L-18 2 Z" fill="${C.yellow}" ${st}/>`);
+    return g(`<circle cx="0" cy="-16" r="19" fill="${C.yellow}" ${st}/><path d="M-12 -26 a14 14 0 0 1 10 -6" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6"/>`);
+  }
+
+  function buoySVG(spec = "sphere") {
+    const list = String(spec).split(",").map((t) => t.trim()).filter(Boolean);
+    const names = { sphere: "sphère", can: "cylindre", cone: "cône" };
+    const W = Math.max(120, list.length * 70 + 20), H = 92;
+    let g = "";
+    list.forEach((k, i) => { g += buoyShape(k, 45 + i * 70 + (W - (list.length * 70 + 20)) / 2, 70); });
+    return `<svg viewBox="0 0 ${W} ${H}" class="svg-buoy" role="img" aria-label="Bouées jaunes : ${esc(list.map((k) => names[k] || k).join(", "))}">
+      ${g}
+      <path d="M4 74 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" class="fig-wave" stroke-width="2"/>
+    </svg>`;
+  }
+
+  // ------------------------------------------------------------------
+  // PLAGE : BANDE DES 300 M ET CHENAL TRAVERSIER (vue de dessus)
+  // ------------------------------------------------------------------
+  function beachSVG() {
+    const id = nextId("bh");
+    const W = 340, H = 290;
+    let dots = "", big = "", lane = "";
+    for (let x = 18; x <= 160; x += 11) dots += `<circle cx="${x}" cy="74" r="3" fill="${C.yellow}" stroke="#0d1420" stroke-width=".8"/>`;
+    for (let x = 18; x <= 330; x += 38) if (x < 200 || x > 300) big += `<circle cx="${x}" cy="184" r="6.5" fill="${C.yellow}" stroke="#0d1420" stroke-width="1.2"/>`;
+    for (let y = 62; y <= 186; y += 31) {
+      lane += `<rect x="216" y="${y - 6}" width="11" height="12" rx="1.5" fill="${C.yellow}" stroke="#0d1420" stroke-width="1"/>`;
+      lane += `<path d="M283 ${y - 7} L290 ${y + 6} L276 ${y + 6} Z" fill="${C.yellow}" stroke="#0d1420" stroke-width="1"/>`;
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" class="svg-beach" role="img" aria-label="Vue de dessus d’une plage : zone de baignade bordée d’un cordon de petites bouées, limite des 300 m marquée par de grosses sphères jaunes, et chenal traversier balisé par des cylindres jaunes à gauche et des cônes jaunes à droite en venant du large">
+      <defs>${arrowDefs(id)}</defs>
+      <rect width="${W}" height="${H}" rx="12" class="fig-sea"/>
+      <path d="M0 0 H${W} V40 C280 52 220 34 160 44 C100 54 50 38 0 46 Z" class="fig-land"/>
+      <text x="16" y="26" class="fig-label">Plage</text>
+      <rect x="10" y="50" width="158" height="24" fill="${C.yellow}" opacity=".14"/>
+      ${dots}
+      <text x="18" y="96" class="fig-label-sub">zone de baignade (cordon)</text>
+      <text x="18" y="140" class="fig-label-sub">bande des 300 m :</text>
+      <text x="18" y="153" class="fig-label-sub">5 nœuds maximum</text>
+      <line x1="0" y1="184" x2="${W}" y2="184" stroke="${C.yellowDark}" stroke-width="1.2" stroke-dasharray="4 6" opacity=".8"/>
+      ${big}
+      <text x="18" y="208" class="fig-label">Limite des 300 m</text>
+      <text x="18" y="222" class="fig-label-sub">grosses sphères jaunes</text>
+      ${lane}
+      <text x="210" y="128" text-anchor="end" class="fig-label-sub">cylindres</text>
+      <text x="296" y="128" class="fig-label-sub">cônes</text>
+      <path d="M253 250 L253 58" class="fig-route is-accent" marker-end="url(#${id}b)"/>
+      ${boat(253, 250, 0, "fig-boat is-me", 0.8)}
+      <text x="250" y="282" text-anchor="middle" class="fig-label">Chenal traversier</text>
+      <text x="200" y="252" text-anchor="end" class="fig-label-sub">en venant du large</text>
+    </svg>`;
+  }
+
+  // ------------------------------------------------------------------
+  // MANŒUVRES DE L’ÉPREUVE PRATIQUE (vue de dessus)
+  // ------------------------------------------------------------------
+  function manoeuvreSVG(kind = "accostage") {
+    const id = nextId("mv");
+    const W = 300, H = 230;
+    const wind = (x, y) => `<g><path d="M${x} ${y} L${x} ${y + 36}" stroke="var(--ink-2)" stroke-width="2.4" marker-end="url(#${id}a)"/><path d="M${x + 14} ${y + 4} L${x + 14} ${y + 32}" stroke="var(--ink-2)" stroke-width="1.6" marker-end="url(#${id}a)"/><text x="${x + 24}" y="${y + 22}" class="fig-label-sub">vent</text></g>`;
+    let body = "", label = "";
+    if (kind === "accostage") {
+      label = "Accostage : arrivée à 30° du quai en petite marche avant ; à 3 ou 4 m, point mort, barre vers le quai et marche arrière, l’arrière vient se plaquer le long du quai";
+      body = `<rect x="0" y="0" width="${W}" height="44" class="fig-land"/><text x="14" y="28" class="fig-label">Quai</text>
+        ${boat(240, 57, 90, "fig-boat is-other", 1.05).replace("<g ", '<g opacity=".45" ')}
+        <text x="286" y="84" text-anchor="end" class="fig-label-sub">arrivée</text>
+        <path d="M36 168 L128 115" class="fig-route is-ghost" marker-end="url(#${id}a)"/>
+        ${boat(150, 102, 60, "fig-boat is-me", 1.2)}
+        <path d="M178 86 L249 45" stroke="var(--coral)" stroke-width="1.4" stroke-dasharray="3 4"/>
+        <path d="M197 74 A60 60 0 0 1 189 44" fill="none" stroke="var(--coral)" stroke-width="2"/>
+        <text x="160" y="64" class="fig-label">30°</text>
+        <text x="150" y="150" class="fig-label">À 3 – 4 m du quai :</text>
+        <text x="150" y="164" class="fig-label-sub">point mort, barre vers</text>
+        <text x="150" y="176" class="fig-label-sub">le quai, marche arrière</text>
+        <text x="20" y="200" class="fig-label-sub">petite marche avant</text>`;
+    } else if (kind === "homme-mer") {
+      label = "Homme à la mer : revenir perpendiculairement au vent en passant juste au vent de la personne, point mort dès qu’elle passe l’étrave, s’arrêter quand elle est au milieu du bateau";
+      body = `${wind(24, 14)}
+        <path d="M262 200 C292 150 270 40 196 40 C130 40 56 52 50 92 C46 116 66 124 96 124 L166 124" class="fig-route is-ghost" marker-end="url(#${id}a)"/>
+        ${boat(200, 124, 90, "fig-boat is-me", 1.15)}
+        <circle cx="200" cy="152" r="7" fill="#ff7a1a" stroke="#0d1420" stroke-width="1.2"/><circle cx="200" cy="152" r="3" fill="#f5d0b0"/>
+        <text x="96" y="114" class="fig-label-sub">perpendiculaire au vent</text>
+        <text x="186" y="176" text-anchor="end" class="fig-label">Personne au milieu</text>
+        <text x="20" y="200" class="fig-label-sub">le bateau, au vent de la personne,</text>
+        <text x="20" y="213" class="fig-label-sub">dérive vers elle et l’abrite</text>
+        <text x="200" y="32" class="fig-label-sub">s’éloigner</text>`;
+    } else if (kind === "coffre") {
+      label = "Prise de coffre : arriver face au vent et face au coffre, au pas ; à 3 m, point mort puis marche arrière ; s’arrêter à 1 m du coffre";
+      body = `${wind(24, 14)}
+        <circle cx="150" cy="44" r="12" fill="#f2f5fa" stroke="#0d1420" stroke-width="1.5"/><circle cx="150" cy="44" r="3" fill="#0d1420"/>
+        <text x="170" y="40" class="fig-label">Coffre</text>
+        ${boat(150, 96, 0, "fig-boat is-me", 1.25)}
+        <text x="126" y="64" text-anchor="end" class="fig-label">arrêt à 1 m</text>
+        <path d="M150 212 L150 134" class="fig-route is-accent" marker-end="url(#${id}b)"/>
+        <path d="M140 170 h20" stroke="var(--ink)" stroke-width="2"/>
+        <text x="168" y="166" class="fig-label">à 3 m :</text>
+        <text x="168" y="180" class="fig-label-sub">point mort, puis</text>
+        <text x="168" y="192" class="fig-label-sub">marche arrière</text>
+        <text x="36" y="206" class="fig-label-sub">au pas, face au vent</text>`;
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" class="svg-encounter" role="img" aria-label="${esc(label)}">
+      <defs>${arrowDefs(id)}</defs>
+      <rect width="${W}" height="${H}" rx="12" class="fig-sea"/>
+      ${body}
+    </svg>`;
+  }
+
+  // ------------------------------------------------------------------
+  // NŒUDS
+  // ------------------------------------------------------------------
+  function knotSVG(kind = "cabestan") {
+    const rope = (d, extra = "") => `<path d="${d}" fill="none" stroke="#0d1420" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" ${extra}/><path d="${d}" fill="none" stroke="#e6c27a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" ${extra}/><path d="${d}" fill="none" stroke="#b8893a" stroke-width="10" stroke-dasharray="2 5" stroke-linecap="butt" opacity=".55" ${extra}/>`;
+    const W = 300, H = 200;
+    let body = "", label = "";
+    if (kind === "cabestan") {
+      label = "Nœud de cabestan sur une barre, vu de face : les deux tours forment un X sur la barre, et les deux brins sortent au milieu, sous le croisement, en sens opposés";
+      body = `<rect x="10" y="80" width="${W - 20}" height="36" rx="18" fill="#aab6c6" stroke="#0d1420" stroke-width="1.5"/>
+        <rect x="16" y="85" width="${W - 32}" height="8" rx="4" fill="#fff" opacity=".35"/>
+        ${rope("M150 98 L150 18")}
+        ${rope("M150 98 L150 182")}
+        ${rope("M118 80 L182 116")}
+        ${rope("M118 116 L182 80")}
+        <text x="164" y="32" class="fig-label">brin 1</text>
+        <text x="164" y="176" class="fig-label">brin 2</text>
+        <text x="196" y="70" class="fig-label-sub">X sur la barre</text>
+        <text x="20" y="146" class="fig-label-sub">les brins sortent sous le</text>
+        <text x="20" y="158" class="fig-label-sub">croisement, en sens opposés</text>`;
+    } else if (kind === "taquet") {
+      label = "Nœud de taquet vu de dessus : 1. un tour mort autour de la base, 2. un huit en croisant d’une corne à l’autre, 3. une demi-clé retournée sur la corne";
+      body = `<path d="M50 100 Q50 86 66 86 L234 86 Q250 86 250 100 Q250 114 234 114 L66 114 Q50 114 50 100 Z" fill="#aab6c6" stroke="#0d1420" stroke-width="1.5"/>
+        <rect x="122" y="80" width="56" height="40" rx="10" fill="#8e9bad" stroke="#0d1420" stroke-width="1.3"/>
+        ${rope("M8 192 C60 176 120 150 176 132 C214 120 214 80 176 72 C140 66 112 76 112 96")}
+        ${rope("M112 96 C112 112 128 126 150 126 L232 78 C262 70 268 124 236 122 L70 78 C40 72 34 126 66 122")}
+        ${rope("M66 122 C84 120 92 112 86 104 C80 96 66 100 64 110 L28 150")}
+        <circle cx="30" cy="172" r="11" fill="var(--ink)"/><text x="30" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="var(--paper)">1</text>
+        <circle cx="150" cy="44" r="11" fill="var(--ink)"/><text x="150" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="var(--paper)">2</text>
+        <circle cx="40" cy="62" r="11" fill="var(--ink)"/><text x="40" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="var(--paper)">3</text>
+        <text x="46" y="190" class="fig-label-sub">tour mort</text>
+        <text x="166" y="48" class="fig-label-sub">huit</text>
+        <text x="56" y="66" class="fig-label-sub">demi-clé</text>`;
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" class="svg-knot" role="img" aria-label="${esc(label)}">
+      <rect width="${W}" height="${H}" rx="12" class="fig-sea"/>
+      ${body}
+    </svg>`;
+  }
+
+  // ------------------------------------------------------------------
   // API
   // ------------------------------------------------------------------
   function render(spec) {
     if (!spec) return "";
     switch (spec.fig) {
-      case "mark": return markSVG(spec.type, { light: spec.light === true || spec.light === "1", num: spec.num });
+      case "mark": return markSVG(spec.type, { light: spec.light === true || spec.light === "1", num: spec.num, noTop: spec.notop === true || spec.notop === "1" });
       case "rhythm": return rhythmSVG(spec.code, spec.color);
       case "lights": return lightsSVG(spec.rows);
-      case "shapes": return shapesSVG(spec.shapes);
+      case "shapes": return shapesSVG(spec.shapes, spec.layout);
       case "flag": return flagSVG(spec.flag);
       case "sound": return soundSVG(spec.pattern);
       case "port": return portSVG(spec.lights, spec.flash === "occ" ? "occ" : spec.flash === true || spec.flash === "1");
       case "encounter": return encounterSVG(spec.case || spec.type);
       case "sectors": return sectorsSVG();
       case "cardinal-rose": return cardinalRoseSVG();
+      case "distress": return distressSVG(spec.type);
+      case "buoy": return buoySVG(spec.shapes);
+      case "beach": return beachSVG();
+      case "manoeuvre": return manoeuvreSVG(spec.type);
+      case "knot": return knotSVG(spec.type);
     }
     return "";
   }
@@ -475,7 +727,7 @@
     if (!root) return;
     root.querySelectorAll("figure.fig[data-fig]:not([data-ready])").forEach((el) => {
       const d = el.dataset;
-      const spec = { fig: d.fig, type: d.type, light: d.light, num: d.num, code: d.code, color: d.color, rows: d.rows, shapes: d.shapes, flag: d.flag, pattern: d.pattern, lights: d.lights, flash: d.flash, case: d.case };
+      const spec = { fig: d.fig, type: d.type, light: d.light, num: d.num, code: d.code, color: d.color, rows: d.rows, shapes: d.shapes, flag: d.flag, pattern: d.pattern, lights: d.lights, flash: d.flash, case: d.case, layout: d.layout, notop: d.notop };
       let svg = render(spec);
       if (!svg) return;
       if (d.neutral) svg = svg.replace(/aria-label="[^"]*"/, 'aria-label="Illustration de la question"');

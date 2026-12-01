@@ -254,6 +254,8 @@
         case "cone-down": g += `<path d="M${cx - 16} ${cy - 14} L${cx + 16} ${cy - 14} L${cx} ${cy + 16} Z" class="fig-shape"/>`; break;
         case "diamond": g += `<path d="M${cx} ${cy - 19} L${cx + 13} ${cy} L${cx} ${cy + 19} L${cx - 13} ${cy} Z" class="fig-shape"/>`; break;
         case "cylinder": g += `<rect x="${cx - 12}" y="${cy - 17}" width="24" height="34" rx="2" class="fig-shape"/>`; break;
+        case "cross": // croix droite du signal d’ouragan (SHOM, Ouvrage 3, § 2.3.2)
+          g += `<path d="M${cx - 8} ${cy - 21} h16 v13 h13 v16 h-13 v13 h-16 v-13 h-13 v-16 h13 Z" class="fig-shape"/>`; break;
       }
     });
     return `<svg viewBox="0 0 ${W} ${H}" class="svg-shapes" role="img" aria-label="Marques de jour : ${esc(list.join(", "))}">

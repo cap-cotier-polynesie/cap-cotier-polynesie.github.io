@@ -19,6 +19,7 @@ function* pages(dir) {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
     const path = join(dir, entry.name);
     if (entry.isDirectory()) yield* pages(path);
+    else if (/^google[0-9a-f]+\.html$/.test(entry.name)) continue; // Search Console verification file, not a page
     else if (entry.name.endsWith('.html')) yield path;
   }
 }
